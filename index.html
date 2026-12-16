@@ -307,7 +307,7 @@ tip.innerHTML='<div class="step">КАНАЛЫ · '+(part+1)+' / '+tour.length+'<
 const [prev,next]=tip.querySelectorAll('button')
 prev.disabled=part===0
 prev.onclick=()=>{if(part>0){part--;draw()}}
-next.onclick=()=>{if(part===tour.length-1){show(10);celebrate();return}part++;draw();tip.querySelector('.go').focus({preventScroll:true})}
+next.onclick=()=>{if(part===tour.length-1){show(11);celebrate();return}part++;draw();tip.querySelector('.go').focus({preventScroll:true})}
 fit();aim()
 }
 draw()}
@@ -320,19 +320,23 @@ const shift=Math.min(top,Math.max(box.clientHeight-list.offsetHeight,(top+box.cl
 list.style.transform='translateY('+shift+'px)'
 }
 window.addEventListener('resize',aim)
-function show(n){
+pages.splice(5,0,['Основное место сбора — на Ашоте'])
+function show(step){
+const n=step===5?12:step>5?step-1:step
+
 if(n===11)finished=true
 document.querySelector('#dock').hidden=!finished
 let update=()=>{},inspect=()=>{}
 
-drive(n)
-const [title,...opts]=pages[n],s=document.querySelector('section')
-document.querySelector('nav').innerHTML=pages.map((_,j)=>'<i class="'+(j<=n?'on':'')+'"></i>').join('')
-s.innerHTML='<aside>'+(n<2?'ЗНАКОМСТВО':n<5?'АКТИВНОСТЬ':n<8?'УСТАВ И ОБЩЕНИЕ':n===11?'ФИНИШ':'ВСТУПЛЕНИЕ')+'<span>'+(n+1)+' / '+pages.length+'</span></aside><h1>'+title+'</h1>'
+drive(step)
+const [title,...opts]=pages[step],s=document.querySelector('section')
+document.querySelector('nav').innerHTML=pages.map((_,j)=>'<i class="'+(j<=step?'on':'')+'"></i>').join('')
+s.innerHTML='<aside>'+(n<2?'ЗНАКОМСТВО':step<=5?'АКТИВНОСТЬ':n<8?'УСТАВ И ОБЩЕНИЕ':n===11?'ФИНИШ':'ВСТУПЛЕНИЕ')+'<span>'+(step+1)+' / '+pages.length+'</span></aside><h1>'+title+'</h1>'
 if(n===2)s.insertAdjacentHTML('beforeend','<div class="note">'+afkNote+'</div>')
 const gallery=document.createElement('div')
 
 s.append(gallery)
+if(step===5)gallery.innerHTML='<div class="note">Когда объявят сбор, ответь в чате и приезжай на Ашот. Если старший состав указал другое место, езжай туда.</div>'
 if(n===4)gallery.className='callout';if(n===4)gallery.innerHTML='<div class="source">Устав семьи — прописан в Discord</div>'+(n===4?rule(charter[3],3):charter.map(rule).join(''))
 if(n===10)gallery.innerHTML='<div class="source">Нажми «Открыть Discord», прими приглашение на сервер семьи и перейди в канал запроса роли. Отправь одно сообщение по шаблону ниже.</div>'+rule(['Шаблон запроса роли','Имя и фамилия | Статик (например, Иван Иванов | 101-152)','Звание','Отметь того, кто тебя обучил.'])
 if(n===6){
@@ -355,7 +359,7 @@ panel.onscroll=inspect
 charter.forEach((v,i)=>{const tab=document.createElement('button');tab.textContent=i+1;tab.setAttribute('aria-label',v[0]);tab.onclick=()=>read(i);tabs.append(tab)})
 read(lastRule)}
 if(n===8)gallery.innerHTML='<div class="note">Каждый начинает с нулевого ранга. Выполняй требования семьи, чтобы постепенно подниматься до восьмого. С требованиями можно ознакомиться в Discord в канале «Ранги и старший состав».</div><ol class="ranks" start="0">'+ranks.map((v,i)=>'<li><span>'+i+'</span>'+v+'</li>').join('')+'</ol>'
-if(![4,6,8,11].includes(n))
+if(![4,6,8,11,12].includes(n))
 for(const [k,src] of pics[n===10?22:n*2].entries()){let im=new Image;im.onerror=()=>im.remove();im.onload=fit;im.src=src;im.style.cursor='zoom-in';im.alt='Иллюстрация к шагу '+(n+1);im.onclick=()=>{let d=document.querySelector('dialog');let big=d.querySelector('img');big.className=im.className;big.src=src;d.showModal();big.parentNode.scrollTo(0,0)}
 if(n===0)im.className='crest'
 if(n===3&&k===1)im.className='trim'
@@ -377,23 +381,23 @@ const next=document.createElement("button"),choices=[];opts.forEach((v,j)=>{let 
 choices.push(b)
 b.onclick=()=>{
 if(n===11){part=0;answers.length=0;seen.clear();finished=false;lastRule=0;return show(0)}
-if(n===8)part=0;if(n>=8){show(n+1);celebrate();return}
+if(n===8)part=0;if(n>=8){show(step+1);celebrate();return}
 if(finished)return
 answers[n]=j
 choices.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
 update()
-s.querySelector('p').textContent=j!==n%2?'Выбери другой ответ.':''
+s.querySelector('p').textContent=j!==n%2?'Нам такие не нужны.':''
 };s.append(b)})
 if(n<8){next.className='go';next.textContent='Далее →';update=()=>{
 next.disabled=answers[n]!==n%2||(n===6&&seen.size<4)
 choices.forEach((b,i)=>{b.setAttribute('aria-pressed',String(answers[n]===i));b.setAttribute('aria-disabled',String(finished))})}
-update();next.onclick=()=>{if(!next.disabled){show(n+1);celebrate()}};s.append(next)}
-s.insertAdjacentHTML('beforeend','<p role=status></p>'+(n?'<footer><button onclick="show('+(n-1)+')">← Назад</button></footer>':''))
+update();next.onclick=()=>{if(!next.disabled){show(step+1);celebrate()}};s.append(next)}
+s.insertAdjacentHTML('beforeend','<p role=status></p>'+(n?'<footer><button onclick="show('+(step-1)+')">← Назад</button></footer>':''))
 if(finished){
 let footer=s.querySelector('footer')||s.appendChild(document.createElement('footer'))
 let list=document.createElement('select');list.setAttribute('aria-label','Перейти к пункту')
-;['Начало','Условия','Активность','Одежда','Сборы','Субординация','Устав','Конфликты','Иерархия','Каналы','Вступление в Discord','Итоги'].forEach((v,i)=>list.add(new Option((i+1)+'. '+v,i)))
-list.value=n;list.onchange=()=>show(Number(list.value));footer.append(list)}
+;['Начало','Условия','Активность','Одежда','Сборы','Место сбора','Субординация','Устав','Конфликты','Иерархия','Каналы','Вступление в Discord','Итоги'].forEach((v,i)=>list.add(new Option((i+1)+'. '+v,i)))
+list.value=step;list.onchange=()=>show(Number(list.value));footer.append(list)}
 scrollTo(0,0);fit();inspect();if(n===9)aim()}
 car.getBoundingClientRect();show(0)
 </script></html>
