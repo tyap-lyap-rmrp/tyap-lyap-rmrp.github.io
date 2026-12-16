@@ -31,7 +31,7 @@ let pos=-1,frame,spin=0
 function truck(turn,bounce){
  const g=car.getContext('2d'),c=Math.cos(turn),s=Math.sin(turn)
  g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,180,102)
- function pt(x,y,z){return [89+x*c-z*s,91-y*.98+(x*s+z*c)*.19]}
+ function pt(x,y,z){return [89+x*c-z*s,86-y*.92+(x*s+z*c)*.17]}
  function face(points,color){g.beginPath();for(let p of points)g.lineTo(...pt(...p));g.closePath();g.fillStyle=color;g.fill()}
  function box(x,y,z,w,h,d,front,top='#919398',end='#333338'){
  y+=bounce
@@ -40,37 +40,52 @@ function truck(turn,bounce){
  face([[a,y,z],[a,y,e],[a,b,e],[a,b,z]],end)
  face([[x,y,e],[a,y,e],[a,b,e],[x,b,e]],front)
  }
+ function disc(x,y,z,r,col,front=false){
+ face(Array.from({length:36},(_,i)=>{let a=i*Math.PI/18;return [front?x:x+r*Math.cos(a),y+r*Math.sin(a),front?z+r*Math.cos(a):z]}),col)}
  function wheel(x,z){
- for(let [dz,r,col] of [[-8,15,'#070709'],[0,15,'#111215'],[1,11,'#76777a'],[2,9,'#17191b'],[3,3,'#ccc']]){
- face(Array.from({length:32},(_,i)=>[x+r*Math.cos(i*Math.PI/16),15+r*Math.sin(i*Math.PI/16),z+dz]),col)}
- for(let j=0;j<6;j++){let t=j*Math.PI/3-spin;face([[x,15,z+4],[x+10*Math.cos(t),15+10*Math.sin(t),z+4],[x+10*Math.cos(t+.22),15+10*Math.sin(t+.22),z+4]],'#d2d3d5')}
- }
- g.fillStyle='#0009';g.beginPath();g.ellipse(87,92,77,7,.055,0,7);g.fill()
- for(let x of [-43,45])wheel(x,-18)
- box(-77,27,-11,11,30,22,'#17191d')
- box(-68,14,-26,134,30,52,'#565961','#adb0b1','#26272b')
- box(-66,44,-25,98,27,50,'#65686c','#b2b4b8','#142632')
- box(-67,70,-26,101,3,52,'#25272a','#bcbfc3')
- for(let x of [-62,-31,0]){
- box(x,46,25,27,21,1,'#101722')
- face([[x+2,48+bounce,27],[x+11,65+bounce,27],[x+22,65+bounce,27],[x+10,48+bounce,27]],'#445868')
- box(x-2,18,26,1,27,1,'#23252b')
- box(x+1,39,27,8,2,1,'#07090a')
- }
- box(-69,32,26,135,3,1,'#111217')
- box(-70,12,-27,140,6,54,'#202126')
- box(-21,13,28,46,2,3,'#c1c4cb')
- box(65,20,-24,2,22,48,'#323338','#67696d','#0d0e10')
- for(let z=-12;z<=12;z+=4)box(67,23,z,1,16,1,'#aaa','#ddd','#999')
- for(let z of [-19,19]){
- let [x,y]=pt(68,32+bounce,z)
- g.shadowColor='#ffbf57';g.shadowBlur=14;g.fillStyle='#fff7c0';g.beginPath();g.ellipse(x,y,3.8,5,0,0,7);g.fill();g.shadowBlur=0
- }
- box(-68,23,26,8,5,1,'#fe5444')
- box(23,43,27,9,7,5,'#101113')
- for(let x of [-43,45]){
- box(x-18,29,26,36,4,5,'#17191a')
- wheel(x,31)}
+ for(let i=-13;i<=0;i++)disc(x,17,z+i,17,i%4?'#090a0d':'#17181a')
+ for(let [r,col] of [[17,'#17181c'],[15,'#08090b'],[12,'#85878a'],[11,'#18191d'],[8,'#060608']])disc(x,17,z,r,col)
+ for(let j=0;j<10;j++){let t=j*Math.PI/5-spin;face([[x,17,z],[x+11*Math.cos(t),17+11*Math.sin(t),z],[x+11*Math.cos(t+.16),17+11*Math.sin(t+.16),z]],'#999ea5')}
+ disc(x,17,z,3,'#45484e')}
+ g.fillStyle='#000a';g.beginPath();g.ellipse(87,86,74,9,.09,0,7);g.fill()
+ wheel(-38,-21);wheel(42,-21)
+ g.save();g.translate(0,-bounce)
+ for(let x=-78;x<-65;x++)disc(x,42,0,16,x%4?'#151619':'#27282a',true)
+ bounce=0
+ box(-66,16,-32,130,33,64,'#383b42','#797e83','#23252b')
+ box(-65,49,-30,78,27,60,'#23262c','#676a71','#111924')
+ box(-65,76,-31,79,2,62,'#babdc2','#575e67','#90969b')
+ for(let [x,w] of [[-62,35],[-23,32]]){
+ box(x,51,30,w,22,1,'#0a111b')
+ face([[x+2,71,32],[x+w-2,71,32],[x+w-2,66,32],[x+2,57,32]],'#263644')}
+ face([[13,75,-30],[13,75,30],[20,49,30],[20,49,-30]],'#101a25')
+ face([[14,73,-27],[14,73,27],[16,66,27],[19,54,-27]],'#314153')
+ face([[10,50,31],[13,75,31],[21,49,31]],'#676d73')
+ box(20,49,-24,42,3,48,'#292d32','#60666e','#333940')
+ box(-65,38,32,128,3,1,'#0b0c0f')
+ box(-25,20,32,1,29,1,'#111216')
+ box(-21,44,32,9,2,2,'#0a0a0c')
+ box(7,50,31,11,7,6,'#101113')
+ box(-16,14,32,36,3,4,'#afb2b4')
+ for(let z of [-29,24])box(50,49,z,9,3,5,'#ffb148','#ffd795','#ff920f')
+ box(64,27,-31,2,21,62,'#202124','#838787','#14161b')
+ box(66,28,-16,1,18,32,'#151616','#a2a3a4','#060709')
+ for(let z=-14;z<=14;z+=3)box(67,29,z,1,16,1,'#666','#bbb','#919599')
+ disc(69,37,0,7,'#eee',true);disc(69,37,0,6,'#0a0c0e',true)
+ for(let t of [0,2.094,4.189])face([[69,37,-1],[69,37,1],[69,37+6*Math.cos(t),6*Math.sin(t)]],'#eee')
+ for(let z of [-24,24]){
+ disc(68,37,z,8,'#07080a',true)
+ g.shadowColor='#ffe6b5';g.shadowBlur=4;disc(68,37,z,6.6,'#fffada',true);g.shadowBlur=0
+ disc(68,37,z,5,'#404650',true);disc(68,37,z,2.6,'#fff',true)}
+ box(61,14,-34,8,11,68,'#232425','#65656b','#35373d')
+ for(let z of [-31,-14,18])box(69,16,z,1,7,z===-14?28:13,'#080808','#555','#06070a')
+ box(70,17,-9,1,5,18,'#555','#ddd','#adada9')
+ box(-66,26,32,7,4,1,'#ea3731')
+ for(let x of [-38,42]){
+ box(x-20,32,32,40,5,6,'#15171a','#60646b','#0e1014')
+ for(let k of [-1,1])box(x+k*18-2,17,32,4,16,6,'#18191c')}
+ g.restore()
+ wheel(-38,38);wheel(42,38)
 }
 function drive(n){
  cancelAnimationFrame(frame)
@@ -78,7 +93,7 @@ function drive(n){
  function step(now){
  let t=reduce.matches?1:Math.min(1,(now-start)/duration),x=goal+(x0-goal)*(1-t)**3
  spin+=(x-(pos<0&&pos===-1?x0:pos))/11;pos=x
- car.style.left=x+'px';truck(.52-.39*Math.sin(t*Math.PI),2*Math.sin(t*5*Math.PI)*(1-t))
+ car.style.left=x+'px';truck(.83-.22*Math.sin(t*Math.PI),2*Math.sin(t*5*Math.PI)*(1-t))
  if(t<1)frame=requestAnimationFrame(step)}
  step(start)
 }
