@@ -386,7 +386,7 @@ if(finished)return
 answers[n]=j
 choices.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
 update()
-s.querySelector('p').textContent=j!==n%2?'Нам такие не нужны.':''
+s.querySelector('p').textContent=j!==n%2?'Ты нам не подходишь':''
 };s.append(b)})
 if(n<8){next.className='go';next.textContent='Далее →';update=()=>{
 next.disabled=answers[n]!==n%2||(n===6&&seen.size<4)
