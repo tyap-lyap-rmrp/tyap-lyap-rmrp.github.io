@@ -135,6 +135,7 @@ body:has(#dock:not([hidden])) main{padding-bottom:calc(94px + env(safe-area-inse
 
 .mapView{display:block;position:relative;width:min(100%,62svh);margin:14px auto;padding:0;border:0;border-radius:10px;overflow:hidden;cursor:zoom-in}
 .mapView img{width:100%;height:auto;max-height:none;margin:0}
+.mapView::before{content:"";position:absolute;left:27%;top:30%;width:11%;aspect-ratio:1;pointer-events:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M9 10Q66 16 89 90M46 69L89 90L92 43' stroke='%23121316' stroke-width='16'/%3E%3Cpath d='M9 10Q66 16 89 90M46 69L89 90L92 43' stroke='%23ffb569' stroke-width='10'/%3E%3C/g%3E%3C/svg%3E")}
 .mapView:after{content:"";position:absolute;left:40.03%;top:48.6%;transform:translate(-50%,-50%);width:5.2%;aspect-ratio:1;border:3px solid #ffbd70;border-radius:50%;box-shadow:0 0 0 2px #151515,0 0 15px #ffae57aa}
 #ashotZoom{background:#121316;color:white;border:0;padding:0;max-width:96vw}
 #ashotZoom .mapView{width:1514px;max-width:none;margin:0}
