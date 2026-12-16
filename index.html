@@ -301,9 +301,10 @@ draw()}
 function aim(){
 const row=document.querySelector('.chan.lit')
 if(!row)return
-const list=row.parentElement,box=list.parentElement,tip=box.querySelector('.tip')
+const list=row.parentElement,box=list.parentElement,top=box.querySelector('.dcHead').offsetHeight
 const y=row.offsetTop+row.offsetHeight/2
-list.style.transform='translateY('+(box.clientHeight/2-y)+'px)'
+const shift=Math.min(top,Math.max(box.clientHeight-list.offsetHeight,(top+box.clientHeight)/2-y))
+list.style.transform='translateY('+shift+'px)'
 }
 window.addEventListener('resize',aim)
 function show(n){
@@ -353,7 +354,7 @@ f.innerHTML='<figcaption>'+label+'</figcaption>'
 zoom.className='shot';zoom.setAttribute('aria-label','Увеличить — '+label)
 zoom.onclick=im.onclick;im.onclick=null;zoom.append(im);f.append(zoom);gallery.append(f)
 }else gallery.append(im)}
-if(n===11)gallery.innerHTML=`<div class="complete">✓ Опрос пройден</div><div class="recruit"><h2><svg width="35" height="32" viewBox="0 0 36 32" fill="#ffb569" aria-hidden="true"><path d="M1 12 18 2l17 10v6L18 8 1 18zm0 12 17-10 17 10v6L18 20 1 30z"/></svg>Набираем активных бойцов</h2><ol><li><b>Пикай территории</b>Пока ты онлайн, пикай предприятия, точки, разбои и налёты. Собирай бойцов и вместе забирайте территории.</li><li><b>Формируй свой состав</b>Набирай активных бойцов, помогай новичкам освоиться и развивайся вместе с командой.</li><li><b>Подготовься к повышению</b>Изучи требования в канале <em>#система-повышения</em> в Discord и обсуди следующий шаг со старшим составом.</li></ol></div>`
+if(n===11)gallery.innerHTML=`<div class="complete">✓ Опрос пройден</div><div class="recruit"><h2><svg width="35" height="32" viewBox="0 0 36 32" fill="#ffb569" aria-hidden="true"><path d="M1 12 18 2l17 10v6L18 8 1 18zm0 12 17-10 17 10v6L18 20 1 30z"/></svg>Набираем активных бойцов</h2><ol><li><b>Получи нужное звание</b>Уточни у старшего состава, с какого звания можно пикать территории. Изучи требования в Discord в канале <em>#система-повышения</em>, выполни их и подай заявку на повышение.</li><li><b>Формируй свой состав</b>Набирай активных бойцов, помогай новичкам освоиться и развивайся вместе с командой.</li><li><b>Пикай территории</b>Когда получишь нужное звание, пикай предприятия, точки, разбои и налёты, пока ты онлайн. Собирай бойцов и вместе забирайте территории.</li></ol></div>`
 if(n===10)s.insertAdjacentHTML('beforeend','<a target="_blank" rel="noopener" href="https://discord.gg/FyxpbAPvw">Открыть Discord ↗</a>')
 if(n===10){let dog=gallery.querySelector('img');if(dog){dog.className='dog';dog.alt='Собака на странице вступления';gallery.append(dog)}}
 if(n===9)guide(gallery)
