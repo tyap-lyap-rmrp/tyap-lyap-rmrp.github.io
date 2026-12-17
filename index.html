@@ -338,9 +338,9 @@ pages.splice(5,0,['Основное место сбора — на Ашоте'])
 function rankGroups(){
 const groups=[[0,1,''],[1,4,'Карандаши'],[4,6,'Начальство'],[6,7,'Высший состав'],[7,9,'Основатели (руководство)']]
 const brace='<svg aria-hidden="true" viewBox="0 0 20 100" preserveAspectRatio="none"><path d="M1 2 Q10 2 10 18 V36 Q10 50 19 50 Q10 50 10 64 V82 Q10 98 1 98" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>'
-return groups.map(([start,end,label])=>{
-const items=ranks.slice(start,end).map((name,i)=>'<li><span>'+(start+i)+'</span>'+name+'</li>').join('')
-return '<div class="rankGroup"><ol start="'+start+'">'+items+'</ol>'+(label?'<div class="rankLabel">'+brace+label+'</div>':'')+'</div>'
+return groups.reverse().map(([start,end,label])=>{
+const items=ranks.slice(start,end).reverse().map((name,i)=>'<li><span>'+(end-1-i)+'</span>'+name+'</li>').join('')
+return '<div class="rankGroup"><ol reversed start="'+(end-1)+'">'+items+'</ol>'+(label?'<div class="rankLabel">'+brace+label+'</div>':'')+'</div>'
 }).join('')
 }
 function show(step){
