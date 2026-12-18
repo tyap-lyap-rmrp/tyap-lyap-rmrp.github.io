@@ -491,7 +491,7 @@ const extraLessons={
 ['catalog','Выбери «Предметы»','Открой раздел «Предметы» в меню слева.',2.3,30.8,18.8,4.5],
 ['catalog','Открой категории','Нажми «Категории» рядом со строкой поиска.',48.3,5.1,10.7,4.9],
 ['filters','Выбери «Оружие»','Поставь галочку рядом с пунктом «Оружие».',49.1,39.2,11,4.1],
-['filters','Готово, можешь покупать','Выбери подходящий лот. Для покупки на игровом маркете RMRP лицензия не нужна.',24,43.5,57.8,21.6],
+['filters','Готово, можешь покупать','',24,43.5,57.8,21.6],
 ['shop','Забери покупку','Лицензия в игре не требуется. Забери заказ в ближайшем магазине со значком «bb» — пункте выдачи Blueberries.',46,51,4.5,7]]]}
 function showExtra(step,n){
 drive(step)
@@ -535,6 +535,7 @@ const [key,label,desc,x,y,w,h]=steps[i]
 walk.classList.toggle('wideScene',['ash','event','route','catalog','filters'].includes(key))
 img.onload=()=>{fit();place()};img.src=gameImages[key];img.alt=label;img.style.cursor=key==='ashMap'?'zoom-in':'default'
 Object.assign(spot.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'})
+spot.style.display=arrow.style.display=s.querySelector('.explain').style.display=desc?'':'none'
 spot.setAttribute('aria-label',label)
 s.querySelector('small').textContent='ШАГ '+(i+1)+' / '+steps.length
 s.querySelector('h2').textContent=label
