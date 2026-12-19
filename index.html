@@ -494,7 +494,7 @@ update()}
 function read(k){
 lastRule=k;generation++
 panel.innerHTML=rule(charter[k],k);panel.scrollTop=0
-countdown("rule"+k,check);fit();inspect()}
+countdown("rule"+k,check,k===0?20000:10000);fit();inspect()}
 inspect=()=>{let id=generation;requestAnimationFrame(()=>{if(id===generation)check()})}
 panel.onscroll=inspect
 charter.forEach((v,i)=>{const tab=document.createElement('button');tab.textContent=i+1;tab.setAttribute('aria-label',v[0]);tab.onclick=()=>read(i);tabs.append(tab)})
@@ -543,7 +543,7 @@ next.textContent=remaining?`Далее через ${remaining} с`:"Далее �
 next.disabled=remaining>0||answers[n]!==n%2||(n===6&&seen.size<4)
 choices.forEach((b,i)=>{b.setAttribute('aria-pressed',String(answers[n]===i));b.setAttribute('aria-disabled',String(finished))})}
 update();next.onclick=()=>{if(!next.disabled){show(step+1);celebrate()}};s.append(next)}
-if([2,3,4,11,13].includes(step))countdown(step,()=>update(),step===2?10000:20000)
+if([2,3,4,11,13].includes(step))countdown(step,()=>update(),[2,13].includes(step)?10000:20000)
 if(n===8||n===10){
  const label=choices[0].textContent
  countdown(step,()=>{choices[0].disabled=remaining>0;choices[0].textContent=remaining?'Далее через '+remaining+' с':label},n===10?10000:20000)
@@ -599,6 +599,7 @@ const [title,steps]=extraLessons[n],s=document.querySelector('section')
 document.querySelector('nav').innerHTML=pages.map((_,j)=>'<i class="'+(j<=step?'on':'')+'"></i>').join('')
 s.innerHTML='<aside>ПОДГОТОВКА<span>'+(step+1)+' / '+pages.length+'</span></aside><h1>'+title+'</h1><div class="gameWalk"><div class="gameFrame"><img><button aria-label="Выполнить шаг"></button></div><div class="gameInfo" aria-live="polite"><small></small><h2></h2><div class="explain"></div><div class="ctrl"><button>Назад</button><button class="go"></button></div></div></div><footer><button>← Назад</button></footer>'
 let i=0
+if(n===15)s.querySelector('h1').insertAdjacentHTML('afterend','<div class="note">Одежда может быть любой. Главное, чтобы она была <strong>светло-серого цвета</strong>.</div>')
 const img=s.querySelector('img'),spot=s.querySelector('.gameFrame button'),[prev,next]=s.querySelectorAll('.ctrl button')
 const frame=img.parentElement,walk=frame.parentElement,info=walk.querySelector('.gameInfo')
 const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -644,7 +645,7 @@ s.querySelector('.explain').textContent=desc
 prev.hidden=!i
 if(step!==5){
  stopClock()
- if(step===6||i===steps.length-1)countdown('walk'+step+'-'+i,refreshWalk,10000)
+ if(step===6||i===steps.length-1)countdown('walk'+step+'-'+i,refreshWalk,[9,10].includes(step)?5000:10000)
 }
 refreshWalk()
 requestAnimationFrame(place)
@@ -655,7 +656,7 @@ function refreshWalk(){
  next.textContent=locked?'Далее через '+remaining+' с':'Далее'
  s.querySelector('small').textContent='ШАГ '+(i+1)+' / '+steps.length+(remaining&&!locked?' · '+remaining+' с':'')
 }
-if(step===5)countdown(step,refreshWalk)
+if(step===5)countdown(step,refreshWalk,10000)
 prev.onclick=()=>{if(i){i--;render()}}
 next.onclick=spot.onclick=()=>{
 if(i+1<steps.length){i++;render()}else{show(step+1);celebrate()}}
