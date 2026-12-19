@@ -437,7 +437,7 @@ function countdown(key,refresh,delay=20000){
 
  if(key.toString().startsWith('rule')){
  const p=document.querySelector('.reading')
- if(p&&p.scrollTop+p.clientHeight<p.scrollHeight-2)say('Думай внимательнее.')
+ if(p&&p.scrollTop+p.clientHeight<p.scrollHeight-2)speakRemark()
  }
  }
 }
@@ -489,7 +489,13 @@ document.addEventListener('click',e=>{
  speakRemark()
 })
 const lines=['Антип следит!','Думаешь, прокатит!?','Ты чушпан или тяп-ляповец!?','Думай внимательнее.','Определяйся, наш ты или нет?','Подумай, готов ли ты.','Слово дал — держи.','За своих стой до конца.']
-function speakRemark(){say(lines[Math.floor(Math.random()*lines.length)])}
+let lastRemark=''
+function speakRemark(){
+ if(!watcher?.isConnected)return
+ const options=lines.filter(line=>line!==lastRemark)
+ lastRemark=options[Math.floor(Math.random()*options.length)]
+ say(lastRemark)
+}
 function finaleRun(manual=false){
  if(reduce.matches&&!manual)return
  document.getElementById('familyRun')?.remove()
