@@ -396,7 +396,7 @@ function countdown(key,refresh){
   remaining=seconds
   refresh()
  }
- if(!finished){clock=setInterval(tick,200);tick()}
+ if(!testing&&!finished){clock=setInterval(tick,200);tick()}
 }
 function show(step){
 stopClock()
@@ -591,5 +591,20 @@ let list=document.createElement('select');list.setAttribute('aria-label','Пер
 list.value=step;list.onchange=()=>show(Number(list.value));footer.append(list)
 }
 pages.splice(6,0,['Как узнать о сборе'],['Семейная рация'],['Подготовь серую одежду'],['Маска и дресс-код'],['Игровой маркет'])
-car.getBoundingClientRect();show(0)
+let testing=false
+async function startQuiz(){
+ if(location.hash==='#test'){
+  history.replaceState(null,'',location.pathname)
+  const key=prompt('Введи личный ключ для тестирования без таймера')
+  if(key){
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key.trim()))
+   testing=Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('')==='68b8dd8958ccc1764b3a2b4b9dd8bfb0ebbe3b7ac753258b70eba0a61964da09'
+   if(testing)document.title='Без таймера · Тяп Ляп'
+   else alert('Ключ не подошёл. Включён обычный режим.')
+  }
+ }
+ car.getBoundingClientRect();show(0)
+}
+window.addEventListener('hashchange',()=>{if(location.hash==='#test')location.reload()})
+startQuiz()
 </script></html>
