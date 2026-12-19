@@ -503,7 +503,7 @@ function finaleRun(manual=false){
  layer.id='familyRun'
  layer.setAttribute('aria-hidden','true')
  const px=Math.max(.82,Math.min(1.6,innerHeight/840,innerWidth/400))
- const W=layer.width=Math.ceil(innerWidth/px),H=layer.height=129
+ const W=layer.width=Math.ceil(innerWidth/px),H=layer.height=183
  layer.style.cssText='position:fixed;inset:auto auto 9% 0;width:'+W*px+'px;height:'+H*px+'px;image-rendering:pixelated;pointer-events:none;z-index:7'
  document.body.append(layer)
  const ink='#16151b',white='#fff7e6',dark='#494958',silver='#abb6c2'
@@ -571,15 +571,44 @@ function finaleRun(manual=false){
  }
  let elapsed=0,previous
  const speed=(W+415)/6.5
+ const cries=[[0,.78,1.19,'АЙДА!'],[2,1.48,1.13,'АЙДА!'],[4,2.18,1.12,'АЙДА-А-А!'],[1,3.35,1.28,'ЗА ТЯП ЛЯП!'],[6,4.75,1.14,'АЙДА!']]
+ const font={'А':[14,17,17,31,17,17,17],'Й':[10,4,17,19,21,25,17],'Д':[14,10,10,10,18,31,17],'З':[14,17,1,6,1,17,14],'Т':[31,4,4,4,4,4,4],'Я':[15,17,17,15,5,9,17],'П':[31,17,17,17,17,17,17],'Л':[7,9,9,9,9,9,17],'!':[4,4,4,4,4,0,4],'-':[0,0,0,14,0,0,0]}
+ let edge
+ function shout(p,text,age,duration,lead,t){
+ const tip=Math.round(lead+p.x+3*Math.sin(t*3+p.phase)-4)
+ if(tip<2||tip>W-3)return
+ const w=text.length*12+16,x=Math.round(Math.max(2,Math.min(edge-w,tip-w/2+(p.i===4?14:0))))
+ edge=x-6
+ const y=-36-Math.round(8*Math.sin(Math.PI*Math.min(1,age/.23)))
+ const tail=Math.max(x+8,Math.min(x+w-9,tip))
+ ctx.save()
+ ctx.globalAlpha=Math.min(1,(duration-age)*9)
+ for(let b of [0,2]){
+ const c=b?'#fffef7':'#0a090e'
+ for(let j=b;j<12-b;j++){
+ const r=Math.max(0,6-Math.floor(j/2)-b)
+ box(tail+(tip-tail)*j/11-r,y+29+j,2*r+1,1,c)
+ }
+ box(x+b,y+5,w-2*b,20,c);box(x+2+b,y+2+b,w-4-2*b,26-2*b,c);box(x+5,y+b,w-10,30-2*b,c)
+ }
+ for(let i=0;i<text.length;i++)(font[text[i]]||[]).forEach((bits,j)=>{
+ for(let k=0;k<5;k++)if(bits&(16>>k))box(x+9+12*i+2*k,y+8+2*j,2,2,'#121116')
+ })
+ ctx.restore()
+ }
  function move(now){
  if(!layer.isConnected)return
  if(!document.hidden&&previous!==undefined)elapsed+=Math.min(80,now-previous)
  previous=now
  const t=elapsed/1000,lead=W+45-speed*t
  ctx.clearRect(0,0,W,H)
+ ctx.save();ctx.translate(0,54)
  ctx.fillStyle='rgba(0,0,0,.53)'
  ctx.beginPath();ctx.ellipse(lead+155,92,185,34,0,0,Math.PI*2);ctx.fill()
  for(const p of gang)runner(p,lead+p.x+3*Math.sin(t*3+p.phase),t)
+ edge=W-2
+ for(const [id,start,duration,msg] of cries.slice().reverse())if(t>=start&&t<start+duration)shout(gang[id],msg,t-start,duration,lead,t)
+ ctx.restore()
  if(lead> -370)requestAnimationFrame(move);else layer.remove()
  }
  requestAnimationFrame(move)
