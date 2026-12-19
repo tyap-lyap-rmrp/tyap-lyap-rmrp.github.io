@@ -509,7 +509,7 @@ function finaleRun(manual=false){
  const ink='#16151b',white='#fff7e6',dark='#494958',silver='#abb6c2'
  const gang=Array.from({length:30},(_,i)=>{
  const row=i<7?0:i<15?1:i<23?2:3,col=i-[0,7,15,23][row]
- return {row,x:col*42+[25,0,15,30][row]+Math.random()*6,y:65+row*15.5+Math.random()*4,phase:Math.random()*6.28,gear:row===3?[5,4,0,3,2,1,5][col]:(col+row*2)%6,skin:['#edb380','#ce895b','#efc49a','#b77853'][i%4],suit:['#c6c7cb','#d9d7d0','#b3bac1'][i%3],i}
+ return {row,x:col*42+[25,0,15,30][row]+Math.random()*6,y:65+row*15.5+Math.random()*4,phase:Math.random()*6.28,gear:[[0,1,2,3,1,5,0],[2,3,4,5,0,1,2,3],[1,5,0,1,2,3,0,5],[5,4,0,3,2,1,5]][row][col],skin:['#edb380','#ce895b','#efc49a','#b77853'][i%4],suit:['#c6c7cb','#d9d7d0','#b3bac1'][i%3],i}
  })
  function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
  function line(x,y,u,v,c,r=1){
