@@ -378,7 +378,28 @@ const items=ranks.slice(start,end).reverse().map((name,i)=>'<li><span>'+(end-1-i
 return '<div class="rankGroup"><ol reversed start="'+(end-1)+'">'+items+'</ol>'+(label?'<div class="rankLabel">'+brace+label+'</div>':'')+'</div>'
 }).join('')
 }
+const readingTime=new Map()
+let clock,remaining=0
+function stopClock(){clearInterval(clock);remaining=0}
+function countdown(key,refresh){
+ stopClock()
+ let last=performance.now()
+ function tick(){
+  const now=performance.now()
+  let ms=readingTime.get(key)??10000
+  if(!document.hidden)ms=Math.max(0,ms-(now-last))
+  last=now
+  readingTime.set(key,ms)
+  const seconds=Math.ceil(ms/1000)
+  if(seconds && seconds===remaining)return
+  if(!seconds)stopClock()
+  remaining=seconds
+  refresh()
+ }
+ if(!finished){clock=setInterval(tick,200);tick()}
+}
 function show(step){
+stopClock()
 const n=step===5?12:step>=6&&step<=10?step+7:step>=11?step-6:step
 if(n>=12){showExtra(step,n);return}
 
@@ -395,22 +416,22 @@ const gallery=document.createElement('div')
 
 s.append(gallery)
 if(n===4)gallery.className='callout';if(n===4)gallery.innerHTML='<div class="source">Устав семьи — прописан в Discord</div>'+(n===4?rule(charter[3],3):charter.map(rule).join(''))
-if(n===10)gallery.innerHTML='<div class="source">Нажми «Открыть Discord», прими приглашение на сервер семьи и перейди в канал запроса роли. Отправь одно сообщение по шаблону ниже.</div>'+rule(['Шаблон запроса роли','Имя и фамилия | Статик (например, Иван Иванов | 101-152)','Звание','Отметь того, кто тебя обучил.'])
+if(n===10)gallery.innerHTML='<div class="source">Нажми «Открыть Discord», прими приглашение на сервер семьи и перейди в канал запроса роли. Отправь одно сообщение по шаблону ниже.</div>'+rule(['Шаблон запроса роли','Имя и фамилия | Статик (например, Иван Иванов | 101-152)','Звание','Отметь того, кто тебя обучил.'])+'<div class="note"><b>Даже минимальное отклонение от шаблона — сразу отказ.</b></div>'
 if(n===6){
 gallery.innerHTML='<div class="source">Устав семьи — прописан в Discord</div><div class="tabs"></div><div class="reading" tabindex="0"></div><div class="progress" role="status"></div>'
 const tabs=gallery.querySelector('.tabs'),panel=gallery.querySelector('.reading')
 let generation=0
 function check(){
 if(!panel.isConnected)return
-if(panel.scrollTop+panel.clientHeight>=panel.scrollHeight-2)seen.add(lastRule)
+if(!remaining&&panel.scrollTop+panel.clientHeight>=panel.scrollHeight-2)seen.add(lastRule)
 Array.from(tabs.children).forEach((el,i)=>{
  el.disabled=i===lastRule;el.classList.toggle('done',seen.has(i));el.textContent=(i+1)+(seen.has(i)?' ✓':'')})
-gallery.querySelector('.progress').textContent='Просмотрено '+seen.size+' из 4'+(seen.size===4?'':seen.has(lastRule)?' · Открой раздел '+(charter.findIndex((_,i)=>!seen.has(i))+1):' · Прокрути раздел до конца')
+gallery.querySelector('.progress').textContent='Просмотрено '+seen.size+' из 4'+(remaining?' · Осталось '+remaining+' с':seen.size===4?'':seen.has(lastRule)?' · Открой раздел '+(charter.findIndex((_,i)=>!seen.has(i))+1):' · Прокрути раздел до конца')
 update()}
 function read(k){
 lastRule=k;generation++
 panel.innerHTML=rule(charter[k],k);panel.scrollTop=0
-fit();inspect()}
+countdown("rule"+k,check);fit();inspect()}
 inspect=()=>{let id=generation;requestAnimationFrame(()=>{if(id===generation)check()})}
 panel.onscroll=inspect
 charter.forEach((v,i)=>{const tab=document.createElement('button');tab.textContent=i+1;tab.setAttribute('aria-label',v[0]);tab.onclick=()=>read(i);tabs.append(tab)})
@@ -437,7 +458,7 @@ if(n<8&&Number([4,7].includes(n))!==n%2)opts.reverse()
 const next=document.createElement("button"),choices=[];opts.forEach((v,j)=>{let b=document.createElement('button');b.innerHTML=(n<8?'<strong>'+'AB'[j]+'</strong>':'')+v;if(n>=8)b.className='go'
 choices.push(b)
 b.onclick=()=>{
-if(n===11){part=0;answers.length=0;seen.clear();finished=false;lastRule=0;return show(0)}
+if(n===11){part=0;answers.length=0;seen.clear();readingTime.clear();finished=false;lastRule=0;return show(0)}
 if(n===8)part=0;if(n>=8){show(step+1);celebrate();return}
 if(finished)return
 answers[n]=j
@@ -446,9 +467,12 @@ update()
 s.querySelector('p').textContent=j!==n%2?'Ты нам не подходишь':''
 };s.append(b)})
 if(n<8){next.className='go';next.textContent='Далее →';update=()=>{
-next.disabled=answers[n]!==n%2||(n===6&&seen.size<4)
+next.textContent=remaining?`Далее через ${remaining} с`:"Далее →"
+next.disabled=remaining>0||answers[n]!==n%2||(n===6&&seen.size<4)
 choices.forEach((b,i)=>{b.setAttribute('aria-pressed',String(answers[n]===i));b.setAttribute('aria-disabled',String(finished))})}
 update();next.onclick=()=>{if(!next.disabled){show(step+1);celebrate()}};s.append(next)}
+if([2,3,4,11,13].includes(step))countdown(step,()=>update())
+if(n===8)countdown(step,()=>{choices[0].disabled=remaining>0;choices[0].textContent=remaining?'Далее через '+remaining+' с':'Далее →'})
 s.insertAdjacentHTML('beforeend','<p role=status></p>'+(n?'<footer><button onclick="show('+(step-1)+')">← Назад</button></footer>':''))
 if(finished){
 let footer=s.querySelector('footer')||s.appendChild(document.createElement('footer'))
@@ -537,15 +561,22 @@ walk.classList.toggle('wideScene',['ash','event','route','catalog','filters'].in
 img.onload=()=>{fit();place()};img.src=gameImages[key];img.alt=label;img.style.cursor=key==='ashMap'?'zoom-in':'default'
 Object.assign(spot.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'})
 spot.style.display=arrow.style.display=s.querySelector('.explain').style.display=desc?'':'none'
-spot.style.boxShadow=key==='ash'&&i===0?'0 0 0 3000px rgba(0,0,0,.76)':''
+spot.style.boxShadow=(key==='ash'||key==='event')&&i===0?'0 0 0 3000px rgba(0,0,0,.76)':''
 spot.setAttribute('aria-label',label)
 s.querySelector('small').textContent='ШАГ '+(i+1)+' / '+steps.length
 s.querySelector('h2').textContent=label
 s.querySelector('.explain').textContent=desc
 prev.hidden=!i
-next.textContent='Далее'
+refreshWalk()
 requestAnimationFrame(place)
 fit()}
+function refreshWalk(){
+ const locked=i===steps.length-1&&remaining>0
+ next.disabled=spot.disabled=locked
+ next.textContent=locked?'Далее через '+remaining+' с':'Далее'
+ s.querySelector('small').textContent='ШАГ '+(i+1)+' / '+steps.length+(remaining&&!locked?' · '+remaining+' с':'')
+}
+if(step===5||step===6)countdown(step,refreshWalk)
 prev.onclick=()=>{if(i){i--;render()}}
 next.onclick=spot.onclick=()=>{
 if(i+1<steps.length){i++;render()}else{show(step+1);celebrate()}}
