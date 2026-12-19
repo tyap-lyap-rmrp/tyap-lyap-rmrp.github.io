@@ -456,14 +456,87 @@ document.addEventListener('visibilitychange',()=>{
 })
 document.addEventListener('click',e=>{
  if(!watcher?.isConnected||!remaining||!e.target.closest('section button[aria-pressed]'))return
- say('Не спеши, проверь ответ')
+ if(!remarks.length){
+  remarks=[...lines]
+  for(let i=remarks.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[remarks[i],remarks[j]]=[remarks[j],remarks[i]]
+  }
+  if(remarks[remarks.length-1]===lastRemark)remarks.reverse()
+ }
+ lastRemark=remarks.pop()
+ say(lastRemark)
 })
+const lines=['Не спеши, проверь ответ.','Подумай ещё раз. Ты готов?','Определяйся, наш ты или нет?','Читай внимательнее. Тут важна каждая мелочь.','Слово дал — сможешь сдержать?','Прикинь, как поступишь в игре.','Всё взвесил? Тогда решай.']
+let remarks=[],lastRemark=''
+function finaleRun(){
+ if(reduce.matches)return
+ const layer=document.createElement('canvas'),ctx=layer.getContext('2d')
+ layer.id='familyRun'
+ layer.setAttribute('aria-hidden','true')
+ const px=Math.max(1,Math.min(3,Math.round(innerHeight/440),Math.floor(innerWidth/480)))
+ const W=layer.width=Math.ceil(innerWidth/px),H=layer.height=55
+ layer.style.cssText='position:fixed;inset:auto auto 9% 0;width:'+W*px+'px;height:'+H*px+'px;image-rendering:pixelated;pointer-events:none;z-index:7'
+ document.body.append(layer)
+ const ink='#201d25',steel='#69707d',light='#e4e3df'
+ const gang=Array.from({length:30},(_,i)=>{
+ const row=Math.floor(i/6),col=i%6
+ return {i,row,x:col*22+(row%2)*10+Math.abs(row-2)*6+Math.random()*5,y:29+row*5.5+Math.floor(Math.random()*3),phase:Math.random()*6.28,gear:[0,1,2,0,3,1,0,2,3,0,1][i%11],skin:['#edb380','#ce895b','#efc49a','#b77853'][i%4],suit:['#c6c7cb','#d9d7d0','#b3bac1'][i%3]}
+ })
+ function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+ function line(x,y,u,v,c,r=1){
+ const n=Math.max(1,Math.ceil(Math.hypot(u-x,v-y)))
+ for(let j=0;j<=n;j++)box(x+(u-x)*j/n,y+(v-y)*j/n,r,r,c)
+ }
+ function runner(p,x,t){
+ const {skin,suit,gear,i}=p,a=t*(15+i%4*.55)+p.phase,k=Math.sin(a)
+ ctx.save();ctx.translate(Math.round(x),p.y)
+ box(-7,0,15,2,'#0006')
+ if(k>.6)box(7+Math.floor(k*6),-1,2,1,'#c8af9077')
+ ctx.translate(0,-Math.round(1.7*k*k))
+ for(const d of [-1,1]){
+ const swing=d*k,lift=Math.max(0,d*Math.cos(a)),knee=2-4*swing-3*lift,foot=2-6*swing+4*lift,h=-2-4*lift
+ line(1,-9,knee,-6-lift,ink,4);line(knee,-6-lift,foot,h,ink,3)
+ line(1,-9,knee,-6-lift,d<0?steel:suit,3);line(knee,-6-lift,foot,h,d<0?steel:'#9499a2',2)
+ box(foot-2,h,5,2,ink)
+ }
+ box(-3,-16,9,8,ink);box(-4,-15,9,6,suit);box(-3,-10,8,1,steel)
+ box(-4,-16,5,2,'#fff');box(-3,-14,2,3,ink);line(1,-16,-1,-12,steel)
+ box(-7,-23,10,7,ink);box(-8,-21,9,4,skin);box(-6,-17,6,1,skin);box(-6,-21,2,2,ink)
+ box(0,-22,3,3,i%3?'#443234':'#90613e');box(0,-20,1,2,skin)
+ if(i%3===0)box(-7,-18,6,2,'#493338')
+ box(-9,-23,13,2,ink);box(-7,-25,10,2,ink);box(-6,-26,7,1,ink)
+ box(-7,-24,10,2,suit);box(-5,-25,6,1,light);box(-10,-23,5,1,light);box(1,-24,2,2,steel)
+ const hand=-4+Math.round(4*k),hy=-13+Math.round(2*k)
+ line(1,-15,3+3*k,-12,ink,4);line(3+3*k,-12,hand,hy,ink,3)
+ line(1,-15,3+3*k,-12,steel,3);line(3+3*k,-12,hand,hy,suit,2)
+ if(gear===1||gear===2){
+ const end=hand+10,top=hy-12+Math.round(k*2)
+ line(hand-1,hy+2,end,top,ink,gear===1?3:2)
+ line(hand,hy+2,end+1,top,gear===1?'#ba7842':'#a9a8ad',gear===1?2:1)
+ if(gear===2)for(let j=2;j<10;j+=2)box(hand+j,hy-j,2,1,steel)
+ }else if(gear===3){box(hand-6,hy-2,8,3,ink);box(hand-6,hy-2,6,1,'#989ca7');box(hand,hy,2,4,ink)}
+ box(hand,hy,3,2,skin)
+ ctx.restore()
+ }
+ const start=performance.now(),speed=Math.max(115,W/4.5)
+ function move(now){
+ if(!layer.isConnected)return
+ const t=(now-start)/1000,lead=W+15-speed*t
+ ctx.clearRect(0,0,W,H)
+ for(const p of gang)runner(p,lead+p.x+3*Math.sin(t*3+p.phase),t)
+ if(lead> -176)requestAnimationFrame(move);else layer.remove()
+ }
+ requestAnimationFrame(move)
+}
+
 function show(step){
+document.getElementById('familyRun')?.remove()
 stopClock()
 const n=step===5?12:step>=6&&step<=10?step+7:step>=11?step-6:step
 if(n>=12){showExtra(step,n);return}
 
-if(n===11)finished=true
+if(n===11){finished=true;finaleRun()}
 document.querySelector('#dock').hidden=!finished
 let update=()=>{},inspect=()=>{}
 
