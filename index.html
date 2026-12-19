@@ -437,7 +437,7 @@ function countdown(key,refresh,delay=20000){
 
  if(key.toString().startsWith('rule')){
  const p=document.querySelector('.reading')
- if(p&&p.scrollTop+p.clientHeight<p.scrollHeight-2)say('Дочитай раздел до конца')
+ if(p&&p.scrollTop+p.clientHeight<p.scrollHeight-2)say('Думай внимательнее.')
  }
  }
 }
@@ -481,27 +481,15 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){awayAt=performance.now();return}
  resumedAt=performance.now()
- if(awayAt&&remaining&&performance.now()-awayAt>900)say('Продолжим с того же места')
+ if(awayAt&&remaining&&performance.now()-awayAt>900)speakRemark()
  awayAt=0
 })
 document.addEventListener('click',e=>{
  if(!watcher?.isConnected||!remaining||!e.target.closest('section button[aria-pressed]'))return
  speakRemark()
 })
-function speakRemark(){
- if(!remarks.length){
-  remarks=[...lines]
-  for(let i=remarks.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1))
-   ;[remarks[i],remarks[j]]=[remarks[j],remarks[i]]
-  }
-  if(remarks[remarks.length-1]===lastRemark)remarks.reverse()
- }
- lastRemark=remarks.pop()
- say(lastRemark)
-}
-const lines=['Антип следит!','Думаешь, прокатит!?','Ты чушпан или тяп-ляповец!?','Не спеши, проверь ответ.','Подумай ещё раз. Ты готов?','Определяйся, наш ты или нет?','Читай внимательнее. Тут важна каждая мелочь.','Слово дал — сможешь сдержать?','Прикинь, как поступишь в игре.','Всё взвесил? Тогда решай.']
-let remarks=[],lastRemark=''
+const lines=['Антип следит!','Думаешь, прокатит!?','Ты чушпан или тяп-ляповец!?','Думай внимательнее.','Определяйся, наш ты или нет?','Подумай, готов ли ты.','Слово дал — держи.','За своих стой до конца.']
+function speakRemark(){say(lines[Math.floor(Math.random()*lines.length)])}
 function finaleRun(manual=false){
  if(reduce.matches&&!manual)return
  document.getElementById('familyRun')?.remove()
