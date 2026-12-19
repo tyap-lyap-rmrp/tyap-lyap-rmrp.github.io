@@ -488,7 +488,7 @@ document.addEventListener('click',e=>{
  if(!watcher?.isConnected||!remaining||!e.target.closest('section button[aria-pressed]'))return
  speakRemark()
 })
-const lines=['Антип следит!','Думаешь, прокатит!?','Ты чушпан или тяп-ляповец!?','Думай внимательнее.','Определяйся, наш ты или нет?','Подумай, готов ли ты.','Слово дал — держи.','За своих стой до конца.']
+const lines=['Антип следит!','Думаешь, прокатит!?','Ты чушпан или тяп-ляповец!?','Внимательно читай и запоминай','Определяйся, наш ты или нет?','Подумай, готов ли ты.','Слово дал — держи.','За своих стой до конца.']
 let lastRemark=''
 function speakRemark(){
  if(!watcher?.isConnected)return
