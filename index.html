@@ -400,7 +400,7 @@ function countdown(key,refresh,delay=20000){
  function tick(){
   const now=performance.now()
   let ms=readingTime.get(key)??delay
-  if(!document.hidden)ms=Math.max(0,ms-now-Math.max(last,resumedAt))
+  if(!document.hidden)ms=Math.max(0,ms-(now-Math.max(last,resumedAt)))
   last=now
   readingTime.set(key,ms)
   const seconds=Math.ceil(ms/1000)
