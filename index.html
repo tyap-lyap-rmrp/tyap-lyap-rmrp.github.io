@@ -840,7 +840,7 @@ go.onclick=()=>{if(v.ended)advance();else if(v.paused)play();else{v.pause();go.t
 v.onended=()=>go.textContent='Далее';v.onclick=()=>{if(!v.ended&&!stop)go.click()};
 
 const observer=new ResizeObserver(place);observer.observe(scene)
-v.src=key==='rifleVideo'?'rifle-guide.mp4':'shotgun-guide.mp4?v=2'
+v.src=key==='rifleVideo'?'rifle-guide.mp4':'shotgun-guide.mp4?v=3'
 update()
 }
 function showExtra(step,n){
