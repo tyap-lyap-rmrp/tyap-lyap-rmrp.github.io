@@ -643,6 +643,7 @@ drive(step)
 const [title,...opts]=pages[step],s=document.querySelector('section')
 document.querySelector('nav').innerHTML=pages.map((_,j)=>'<i class="'+(j<=step?'on':'')+'"></i>').join('')
 s.innerHTML='<aside>'+(n<2?'ЗНАКОМСТВО':step<=5?'АКТИВНОСТЬ':n<8?'УСТАВ И ОБЩЕНИЕ':n===11?'ФИНИШ':'ВСТУПЛЕНИЕ')+'<span>'+(step+1)+' / '+pages.length+'</span></aside><h1>'+title+'</h1>'
+if(step===0)s.querySelector('h1').insertAdjacentHTML('afterend','<div style="display:flex;align-items:center;gap:7px;color:#ffbc77;font:600 15px/1.4 Arial;margin:8px 0;grid-column:1/-1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2"/></svg>Опрос и обучение · 10–12 минут</div>')
 if(n<8&&!finished)watchQuestions(s)
 if(n===2)s.insertAdjacentHTML('beforeend','<div class="note">'+afkNote+'</div>')
 const gallery=document.createElement('div')
@@ -666,7 +667,7 @@ function read(k){
 if(locked(k))return
 lastRule=k;generation++
 panel.innerHTML=rule(charter[k],k);panel.scrollTop=0
-countdown("rule"+k,check,k===0?35000:20000);fit();check();inspect()}
+countdown("rule"+k,check,k===0?30000:20000);fit();check();inspect()}
 inspect=()=>{let id=generation;requestAnimationFrame(()=>{if(id===generation)check()})}
 panel.onscroll=inspect
 charter.forEach((v,i)=>{const tab=document.createElement('button');tab.textContent=i+1;tab.setAttribute('aria-label',v[0]);tab.onclick=()=>read(i);tabs.append(tab)})
@@ -715,7 +716,7 @@ next.textContent=remaining?`Далее через ${remaining} с`:"Далее �
 next.disabled=remaining>0||answers[n]!==n%2||(n===6&&seen.size<4)
 choices.forEach((b,i)=>{b.setAttribute('aria-pressed',String(answers[n]===i));b.setAttribute('aria-disabled',String(finished))})}
 update();next.onclick=()=>{if(!next.disabled){show(step+1);celebrate()}};s.append(next)}
-if([2,3,4,12,14].includes(step))countdown(step,()=>update(),[3,4].includes(step)?15000:[2,14].includes(step)?10000:20000)
+if([2,3,4,12,14].includes(step))countdown(step,()=>update(),[3,4,12].includes(step)?15000:[2,14].includes(step)?10000:20000)
 if(n===8||n===10){
  const label=choices[0].textContent
  countdown(step,()=>{choices[0].disabled=remaining>0;choices[0].textContent=remaining?'Далее через '+remaining+' с':label},n===10?10000:20000)
