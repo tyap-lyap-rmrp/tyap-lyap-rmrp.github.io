@@ -643,7 +643,7 @@ drive(step)
 const [title,...opts]=pages[step],s=document.querySelector('section')
 document.querySelector('nav').innerHTML=pages.map((_,j)=>'<i class="'+(j<=step?'on':'')+'"></i>').join('')
 s.innerHTML='<aside>'+(n<2?'ЗНАКОМСТВО':step<=5?'АКТИВНОСТЬ':n<8?'УСТАВ И ОБЩЕНИЕ':n===11?'ФИНИШ':'ВСТУПЛЕНИЕ')+'<span>'+(step+1)+' / '+pages.length+'</span></aside><h1>'+title+'</h1>'
-if(step===0)s.querySelector('h1').insertAdjacentHTML('afterend','<div style="display:flex;align-items:center;gap:7px;color:#ffbc77;font:600 15px/1.4 Arial;margin:8px 0;grid-column:1/-1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2"/></svg>Опрос и обучение · 10–12 минут</div>')
+if(step===0)s.querySelector('h1').insertAdjacentHTML('afterend','<div style="display:flex;align-items:center;gap:7px;color:#ffbc77;font:600 15px/1.4 Arial;margin:8px 0;grid-column:1/-1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2"/></svg>Опрос и обучение · от 5 минут</div>')
 if(n<8&&!finished)watchQuestions(s)
 if(n===2)s.insertAdjacentHTML('beforeend','<div class="note">'+afkNote+'</div>')
 const gallery=document.createElement('div')
