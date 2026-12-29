@@ -185,9 +185,9 @@ ol.brief{list-style:none;padding:0;counter-reset:guide;margin:20px 0 24px}ol.bri
 <main><header><b>ТЯП ЛЯП</b><small>ВСТУПЛЕНИЕ В «ТЯП ЛЯП»</small></header><div class="road" aria-hidden="true"><canvas id="car" width="360" height="204"></canvas></div><nav></nav><section></section><a id="diskHelp" hidden href="https://disk.yandex.ru/d/-dq6KxsEtSpNXA" target="_blank" rel="noopener noreferrer">обход Дискорд/Ютуб <span aria-hidden="true">↗</span></a>
 <style>
 #diskHelp[hidden]{display:none}
-#diskHelp{box-sizing:border-box;justify-content:center;gap:9px;min-height:44px;background:#24242a;color:#ffbc77;border:1px solid #705134;font:600 15px/1.35 Arial,sans-serif;margin:12px auto;padding:12px;text-align:center}
+#diskHelp{box-sizing:border-box;justify-content:center;gap:9px;min-height:44px;background:#24242a;color:#ffbc77;border:1px solid #705134;font:600 15px/1.35 Arial,sans-serif;width:fit-content;max-width:100%;margin:32px 0 12px auto;padding:10px 16px;text-align:center}
 #diskHelp:hover,#diskHelp:focus-visible{background:#392c22;border-color:#ffbc77}
-@media(max-width:900px){#diskHelp{width:calc(100% - 104px);min-width:175px}}
+@media(max-width:900px){main:has(+ #dock:not([hidden])) #diskHelp{margin-right:66px;max-width:calc(100% - 66px)}}
 </style>
 <script>
 (()=>{
