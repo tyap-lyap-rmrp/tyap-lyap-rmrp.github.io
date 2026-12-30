@@ -182,7 +182,15 @@ body:has(#dock:not([hidden])) main{padding-bottom:calc(94px + env(safe-area-inse
 .gameWalk.wideScene{height:auto;aspect-ratio:1.6;min-height:345px}
 @media(max-width:540px){.gameWalk.wideScene{min-height:335px}.wideScene .gameInfo{line-height:1.25;padding:10px}.wideScene .gameInfo h2{margin:4px 0}}
 ol.brief{list-style:none;padding:0;counter-reset:guide;margin:20px 0 24px}ol.brief li{counter-increment:guide;position:relative;padding:16px 0 16px 48px;color:#dfdfe4;font:16px/1.5 Arial}ol.brief li+li{border-top:1px solid #ffffff20}ol.brief li:before{content:counter(guide,decimal-leading-zero);position:absolute;left:2px;top:19px;color:#ffba70;font:bold 16px monospace}ol.brief strong{display:block;color:white;font:700 19px/1.35 Arial;margin:0 0 4px}</style>
-<main><header><b>ТЯП ЛЯП</b><small>ВСТУПЛЕНИЕ В «ТЯП ЛЯП»</small></header><div class="road" aria-hidden="true"><canvas id="car" width="360" height="204"></canvas></div><nav></nav><section></section><a id="diskHelp" hidden href="https://disk.yandex.ru/d/-dq6KxsEtSpNXA" target="_blank" rel="noopener noreferrer">обход Дискорд/Ютуб <span aria-hidden="true">↗</span></a>
+<main><header><b>ТЯП ЛЯП</b><small>ВСТУПЛЕНИЕ В «ТЯП ЛЯП»</small></header><div class="road" aria-hidden="true"><canvas id="car" width="360" height="204"></canvas></div><nav></nav><section></section><button id="knownTopic" type="button" hidden title="Пропустить эту инструкцию"></button>
+<style>
+#knownTopic[hidden]{display:none}
+#knownTopic{display:flex;width:fit-content;max-width:100%;margin:16px 0 8px auto;padding:8px 12px;min-height:36px;border-radius:9px;border:1px solid #494950;background:#242429;color:#e3e3e7;font:500 13px/1.35 Arial,sans-serif;gap:8px;cursor:pointer;text-align:left;white-space:normal}
+#knownTopic::after{content:"→";color:#ffbc77;font-size:16px}
+#knownTopic:hover,#knownTopic:focus-visible{border-color:#ffbc77;color:white;background:#342c27}
+#knownTopic:not([hidden])+#diskHelp{margin-top:12px}
+@media(max-width:900px){main:has(+ #dock:not([hidden])) #knownTopic{margin-right:66px;max-width:calc(100% - 66px)}}
+</style><a id="diskHelp" hidden href="https://disk.yandex.ru/d/-dq6KxsEtSpNXA" target="_blank" rel="noopener noreferrer">обход Дискорд/Ютуб <span aria-hidden="true">↗</span></a>
 <style>
 #diskHelp[hidden]{display:none}
 #diskHelp{box-sizing:border-box;justify-content:center;gap:9px;min-height:44px;background:#24242a;color:#ffbc77;border:1px solid #705134;font:600 15px/1.35 Arial,sans-serif;width:fit-content;max-width:100%;margin:32px 0 12px auto;padding:10px 16px;text-align:center}
@@ -400,8 +408,19 @@ const items=ranks.slice(start,end).reverse().map((name,i)=>'<li><span>'+(end-1-i
 return '<div class="rankGroup"><ol reversed start="'+(end-1)+'">'+items+'</ol>'+(label?'<div class="rankLabel">'+brace+label+'</div>':'')+'</div>'
 }).join('')
 }
+function knownTopic(label,action){
+ const button=document.getElementById('knownTopic')
+ button.hidden=!label
+ button.textContent=label||''
+ button.onclick=action||null
+}
 function show(step){
 const n=step===5?12:step>=6&&step<=10?step+7:step>=11?step-6:step
+
+knownTopic()
+if(n===14)knownTopic('Я знаю, как включить рацию',()=>show(step+1))
+if(n===9)knownTopic('Я разбираюсь в Дискорде',()=>show(step+1))
+if(n===17)knownTopic('Я знаю, как покупать оружие на Блуберри',()=>show(step+1))
 if(n>=12){showExtra(step,n);return}
 
 if(n===11)finished=true
