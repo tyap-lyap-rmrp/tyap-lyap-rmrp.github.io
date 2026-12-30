@@ -223,7 +223,15 @@ body:has(#testTools) main{padding-bottom:62px}
 @keyframes gameFlash{0%,14%,20%,100%{opacity:0}14.4%,17%{opacity:1}18%{opacity:.7}}
 @media(prefers-reduced-motion:reduce){.gameShot{animation:none}}
 </style>
-<main><header><b>ТЯП ЛЯП</b><small>ВСТУПЛЕНИЕ В «ТЯП ЛЯП»</small></header><div class="road" aria-hidden="true"><canvas id="car" width="360" height="204"></canvas></div><nav></nav><section></section><a id="diskHelp" hidden href="https://disk.yandex.ru/d/-dq6KxsEtSpNXA" target="_blank" rel="noopener noreferrer">обход Дискорд/Ютуб <span aria-hidden="true">↗</span></a>
+<main><header><b>ТЯП ЛЯП</b><small>ВСТУПЛЕНИЕ В «ТЯП ЛЯП»</small></header><div class="road" aria-hidden="true"><canvas id="car" width="360" height="204"></canvas></div><nav></nav><section></section><button id="knownTopic" type="button" hidden title="Пропустить эту инструкцию"></button>
+<style>
+#knownTopic[hidden]{display:none}
+#knownTopic{display:flex;width:fit-content;max-width:100%;margin:16px 0 8px auto;padding:8px 12px;min-height:36px;border-radius:9px;border:1px solid #494950;background:#242429;color:#e3e3e7;font:500 13px/1.35 Arial,sans-serif;gap:8px;cursor:pointer;text-align:left;white-space:normal}
+#knownTopic::after{content:"→";color:#ffbc77;font-size:16px}
+#knownTopic:hover,#knownTopic:focus-visible{border-color:#ffbc77;color:white;background:#342c27}
+#knownTopic:not([hidden])+#diskHelp{margin-top:12px}
+@media(max-width:900px){main:has(+ #dock:not([hidden])) #knownTopic{margin-right:66px;max-width:calc(100% - 66px)}}
+</style><a id="diskHelp" hidden href="https://disk.yandex.ru/d/-dq6KxsEtSpNXA" target="_blank" rel="noopener noreferrer">обход Дискорд/Ютуб <span aria-hidden="true">↗</span></a>
 <style>
 #diskHelp[hidden]{display:none}
 #diskHelp{box-sizing:border-box;justify-content:center;gap:9px;min-height:44px;background:#24242a;color:#ffbc77;border:1px solid #705134;font:600 15px/1.35 Arial,sans-serif;width:fit-content;max-width:100%;margin:32px 0 12px auto;padding:10px 16px;text-align:center}
@@ -617,10 +625,20 @@ function finaleRun(manual=false){
  requestAnimationFrame(move)
 }
 
+function knownTopic(label,action){
+ const button=document.getElementById('knownTopic')
+ button.hidden=!label
+ button.textContent=label||''
+ button.onclick=action||null
+}
 function show(step){
 document.getElementById('familyRun')?.remove()
 stopClock()
 const n=step===11?18:step===5?12:step>=6&&step<=10?step+7:step>=12?step-7:step
+
+knownTopic()
+if(n===14)knownTopic('Я знаю, как включить рацию',()=>show(step+1))
+if(n===9)knownTopic('Я разбираюсь в Дискорде',()=>show(step+1))
 if(testing&&n!==11){finished=false;document.querySelector('#dock').hidden=true}
 if(n>=12){showExtra(step,n);return}
 
@@ -881,6 +899,20 @@ const d=document.getElementById('ashotZoom'),big=d.querySelector('img'),pane=big
 big.src=img.src;d.showModal();pane.scrollTo(606-pane.clientWidth/2,500-pane.clientHeight/2)}
 function render(){
 const [key,label,desc,x,y,w,h]=steps[i]
+if(n===17||n===18){
+ const end=steps.findIndex(row=>row[0]===(n===17?'kitBag':'close29'))
+ const start=n===17?0:steps.findIndex(row=>row[0]==='play1')
+ if(start>=0&&i>=start&&i<end){
+  knownTopic(n===17?'Я знаю, как покупать оружие на Блуберри':'Я знаю, как стрелять от правого плеча',()=>{
+   s.querySelector('.replayHost > div')?.shadowRoot?.querySelector('video')?.pause()
+   stopClock()
+   i=end
+   render()
+   scrollTo(0,0)
+  })
+ }else knownTopic()
+}
+
 s.querySelector('.replayHost')?.remove()
 walk.style.display=info.style.display=''
 if(n===18&&key.endsWith('Video')){
