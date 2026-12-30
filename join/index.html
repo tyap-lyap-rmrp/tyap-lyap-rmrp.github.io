@@ -639,6 +639,7 @@ const n=step===11?18:step===5?12:step>=6&&step<=10?step+7:step>=12?step-7:step
 knownTopic()
 if(n===14)knownTopic('Я знаю, как включить рацию',()=>show(step+1))
 if(n===15)knownTopic('Я знаю, как покупать серую одежду',()=>show(step+1))
+if(n===16)knownTopic('Я знаю, где купить маску',()=>show(step+1))
 if(n===9)knownTopic('Я разбираюсь в Дискорде',()=>show(step+1))
 if(testing&&n!==11){finished=false;document.querySelector('#dock').hidden=true}
 if(n>=12){showExtra(step,n);return}
