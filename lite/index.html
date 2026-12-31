@@ -185,7 +185,8 @@ ol.brief{list-style:none;padding:0;counter-reset:guide;margin:20px 0 24px}ol.bri
 <main><header><b>ТЯП ЛЯП</b><small>ВСТУПЛЕНИЕ В «ТЯП ЛЯП»</small></header><div class="road" aria-hidden="true"><canvas id="car" width="360" height="204"></canvas></div><nav></nav><section></section><button id="knownTopic" type="button" hidden title="Пропустить эту инструкцию"></button>
 <style>
 #knownTopic[hidden]{display:none}
-#knownTopic{display:flex;width:fit-content;max-width:100%;margin:16px 0 8px auto;padding:8px 12px;min-height:36px;border-radius:9px;border:1px solid #494950;background:#242429;color:#e3e3e7;font:500 13px/1.35 Arial,sans-serif;gap:8px;cursor:pointer;text-align:left;white-space:normal}
+#knownTopic span{background:#ffbc77;color:#241a10;font:700 12px/1.3 Arial,sans-serif;padding:4px 7px;border-radius:5px;flex:none}
+#knownTopic{display:flex;align-items:center;flex-wrap:wrap;width:fit-content;max-width:100%;margin:16px 0 8px auto;padding:8px 12px;min-height:36px;border-radius:9px;border:1px solid #bc884e;background:#30261f;color:#fff;font:500 13px/1.35 Arial,sans-serif;gap:8px;cursor:pointer;text-align:left;white-space:normal}
 #knownTopic::after{content:"→";color:#ffbc77;font-size:16px}
 #knownTopic:hover,#knownTopic:focus-visible{border-color:#ffbc77;color:white;background:#342c27}
 #knownTopic:not([hidden])+#diskHelp{margin-top:12px}
@@ -411,7 +412,12 @@ return '<div class="rankGroup"><ol reversed start="'+(end-1)+'">'+items+'</ol>'+
 function knownTopic(label,action){
  const button=document.getElementById('knownTopic')
  button.hidden=!label
- button.textContent=label||''
+ button.replaceChildren()
+ if(label){
+  const badge=document.createElement('span')
+  badge.textContent='Пропустить'
+  button.append(badge,document.createTextNode(label))
+ }
  button.onclick=action||null
 }
 function show(step){
